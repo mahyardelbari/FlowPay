@@ -1,0 +1,303 @@
+{
+  "info": {
+    "name": "FlowPay API",
+    "description": "Transaction & Wallet Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "sender_access_token", "value": "" },
+    { "key": "receiver_access_token", "value": "" },
+    { "key": "sender_wallet_id", "value": "" },
+    { "key": "receiver_wallet_id", "value": "" },
+    { "key": "transaction_reference", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Sender",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sender@example.com\",\n  \"first_name\": \"Ali\",\n  \"last_name\": \"Sender\",\n  \"password\": \"StrongPassword123!\",\n  \"password_confirm\": \"StrongPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Receiver",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"receiver@example.com\",\n  \"first_name\": \"Sara\",\n  \"last_name\": \"Receiver\",\n  \"password\": \"StrongPassword123!\",\n  \"password_confirm\": \"StrongPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Sender",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('sender_access_token', data.access);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sender@example.com\",\n  \"password\": \"StrongPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Receiver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('receiver_access_token', data.access);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"receiver@example.com\",\n  \"password\": \"StrongPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" }
+            ],
+            "url": "{{base_url}}/auth/me/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallets",
+      "item": [
+        {
+          "name": "My Wallet (Sender)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('sender_wallet_id', data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" }
+            ],
+            "url": "{{base_url}}/wallets/me/"
+          }
+        },
+        {
+          "name": "My Wallet (Receiver)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('receiver_wallet_id', data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{receiver_access_token}}" }
+            ],
+            "url": "{{base_url}}/wallets/me/"
+          }
+        },
+        {
+          "name": "Block Wallet (Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{receiver_access_token}}" }
+            ],
+            "url": "{{base_url}}/wallets/{{sender_wallet_id}}/block/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" },
+              { "key": "Idempotency-Key", "value": "deposit-postman-001" }
+            ],
+            "url": "{{base_url}}/transactions/deposit/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"500.00\",\n  \"description\": \"Postman test deposit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Withdraw",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" },
+              { "key": "Idempotency-Key", "value": "withdraw-postman-001" }
+            ],
+            "url": "{{base_url}}/transactions/withdraw/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"50.00\",\n  \"description\": \"Postman test withdrawal\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Transfer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('transaction_reference', data.reference);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" },
+              { "key": "Idempotency-Key", "value": "transfer-postman-001" }
+            ],
+            "url": "{{base_url}}/transactions/transfer/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiver_wallet_id\": {{receiver_wallet_id}},\n  \"amount\": \"100.00\",\n  \"description\": \"Postman test transfer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transactions/?status=SUCCESS",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", ""],
+              "query": [{ "key": "status", "value": "SUCCESS" }]
+            }
+          }
+        },
+        {
+          "name": "Transaction Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" }
+            ],
+            "url": "{{base_url}}/transactions/{{transaction_reference}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{sender_access_token}}" }
+            ],
+            "url": "{{base_url}}/notifications/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports (Admin)",
+      "item": [
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{receiver_access_token}}" }
+            ],
+            "url": "{{base_url}}/reports/summary/"
+          }
+        },
+        {
+          "name": "Export CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{receiver_access_token}}" }
+            ],
+            "url": "{{base_url}}/reports/export/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit (Admin)",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{receiver_access_token}}" }
+            ],
+            "url": "{{base_url}}/audit/audit-logs/"
+          }
+        }
+      ]
+    }
+  ]
+}

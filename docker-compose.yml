@@ -1,0 +1,88 @@
+services:
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - media_data:/app/media
+    command: python manage.py runserver 0.0.0.0:8000
+
+  celery_worker:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    entrypoint: ["/entrypoint.sh"]
+    command: celery -A config worker -l info --without-mingle --without-gossip --without-heartbeat
+
+  celery_beat:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    entrypoint: ["/entrypoint.sh"]
+    command: celery -A config beat -l info
+
+  flower:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      - redis
+      - celery_worker
+    entrypoint: ["/entrypoint.sh"]
+    command: celery -A config flower --port=5555
+    ports:
+      - "5555:5555"
+
+volumes:
+  postgres_data:
+  media_data:
