@@ -5,7 +5,7 @@ from django.contrib.auth.models import AnonymousUser
 from rest_framework import status
 from rest_framework.test import APITestCase, APIRequestFactory
 
-from .permissions import (
+from common.permissions import (
     IsAdminRole,
     IsSupportOrAdmin,
     IsReadOnlySupport,

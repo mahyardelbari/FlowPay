@@ -160,6 +160,18 @@ class TransactionService:
             idempotency_key=idempotency_key,
             description=description,
         )
+        if created:
+            AuditService.log(
+                action=AuditAction.TRANSACTION_CREATED,
+                actor=requested_by,
+                entity_type="Transaction",
+                entity_id=tx.reference,
+                metadata={
+                    "type": tx.transaction_type,
+                    "amount": tx.amount,
+                    "status": tx.status,
+                },
+            )
 
         # Serialize duplicate requests by locking the transaction row.
         try:
@@ -287,17 +299,6 @@ class TransactionService:
                     "failure_reason",
                     "updated_at",
                 ])
-                AuditService.log(
-                action=AuditAction.TRANSACTION_CREATED,
-                actor=requested_by,
-                entity_type="Transaction",
-                entity_id=tx.reference,
-                metadata={
-                    "type": tx.transaction_type,
-                    "amount": tx.amount,
-                    "status": tx.status,
-                },
-            )
 
                 # Run notification and email tasks only after successful commit.
                 def _after_commit(tx_id=tx.pk):

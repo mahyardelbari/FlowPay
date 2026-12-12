@@ -11,8 +11,7 @@ from apps.audit.services import get_client_ip
 from .models import Wallet
 from .serializers import WalletSerializer
 from .services import WalletService
-from .permissions import IsAdminRole
-
+from common.permissions import IsAdminRole
 
 class MyWalletView(APIView):
 
