@@ -6,7 +6,11 @@ from rest_framework.test import APIClient
 from apps.audit.models import AuditLog
 from apps.audit.services import AuditAction
 
-from .helpers import make_user
+from common.tests.helpers import (
+    make_user,
+
+)
+
 
 
 LOGIN_URL = "/api/v1/auth/login/"

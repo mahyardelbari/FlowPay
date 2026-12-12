@@ -1,40 +1,29 @@
 from rest_framework.permissions import BasePermission
 
+from .roles import is_admin, is_support_or_admin
+
 
 class IsAdminRole(BasePermission):
 
     def has_permission(self, request, view):
-        user = request.user
-        return bool(
-            user
-            and user.is_authenticated
-            and user.role == "ADMIN"
-        )
-        
-        
+        return is_admin(request.user)
+
 
 class IsSupportOrAdmin(BasePermission):
 
     def has_permission(self, request, view):
-
-        return (
-            request.user
-            and request.user.is_authenticated
-            and request.user.role in ["ADMIN", "SUPPORT"]
-        )
+        return is_support_or_admin(request.user)
 
 
 class IsReadOnlySupport(BasePermission):
 
     def has_permission(self, request, view):
+        user = request.user
 
-        if not request.user.is_authenticated:
-            return False
-
-        if request.user.role == "ADMIN":
+        if is_admin(user):
             return True
 
-        if request.user.role == "SUPPORT":
-            return request.method in ["GET", "HEAD", "OPTIONS"]
+        if is_support_or_admin(user):
+            return request.method in ("GET", "HEAD", "OPTIONS")
 
         return False

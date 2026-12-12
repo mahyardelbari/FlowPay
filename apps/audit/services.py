@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 
-from .models import AuditAction, AuditLog
-
+from .models import AuditLog
+from apps.audit.choices import AuditAction
 from common.actor import normalize_actor
 from common.metadata import normalize_metadata
 from common.request_context import (

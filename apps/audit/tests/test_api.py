@@ -5,7 +5,11 @@ from rest_framework.test import APIClient
 from apps.users.models import User
 from apps.audit.services import AuditService
 
-from .helpers import auth_client, make_user
+from common.tests.helpers import (
+    make_user,
+    auth_client,
+)
+
 
 
 # ---------------------------------------------------------------------

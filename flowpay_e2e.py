@@ -277,7 +277,7 @@ class FlowPayTest:
         self.receiver_token = self.login(self.receiver_email)
         self.request(
             "POST",
-            f"/wallets/{self.sender_wallet_id}/block/",
+            f"/wallets/admin/{self.sender_wallet_id}/status/",
             token=self.receiver_token,
             expected=(200, 201, 204),
         )
