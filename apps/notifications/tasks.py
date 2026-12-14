@@ -17,7 +17,5 @@ def send_transaction_email(self, transaction_id):
         )
     except Exception as exc:
         if self.request.retries >= self.max_retries:
-            # Already marked FAILED by handle_email_delivery_attempt;
-            # give up instead of asking Celery to retry again.
             raise
         raise self.retry(exc=exc, countdown=2 ** self.request.retries)

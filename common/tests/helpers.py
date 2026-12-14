@@ -21,10 +21,7 @@ def make_user(email, role=None):
 
 
 def make_wallet(user, balance="0.00"):
-    return Wallet.objects.create(
-        user=user,
-        balance=Decimal(balance),
-    )
+    return Wallet.objects.create(user=user, balance=Decimal(balance))
 
 
 def auth_client(user):

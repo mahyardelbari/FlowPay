@@ -18,10 +18,15 @@ urlpatterns = [
     path("admin/", admin.site.urls),
 
     path("api/v1/auth/",include("apps.users.urls"), ),
+    
     path("api/v1/wallets/", include("apps.wallets.api.v1.urls")),
+    
     path("api/v1/transactions/", include("apps.transactions.urls")),
+    
     path("api/v1/audit/", include("apps.audit.api.v1.urls")),
-    path("api/v1/notifications/", include("apps.notifications.urls")),
+    
+    path("api/v1/notifications/", include("apps.notifications.api.v1.urls")),
+    
     path("api/v1/reports/", include("apps.reports.urls")),
     # API Schema
     path("api/schema/",SpectacularAPIView.as_view(),name="schema",),
